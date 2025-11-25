@@ -1,0 +1,45 @@
+# Android Native App Conversion Plan
+
+## Goal
+Convert the existing React PWA into a Native Android App using **Capacitor**. This enables access to native APIs for Contacts, File System, and Alarms, and allows building an APK.
+
+## User Review Required
+> [!IMPORTANT]
+> **Build Environment**: I cannot generate the final `.apk` file directly because I do not have the Android SDK/Studio installed in this cloud environment.
+> **Action Plan**: I will perform the full code conversion, install all native plugins, and generate the `android` project folder. You will then need to open this folder in Android Studio on your machine to click "Build APK".
+
+## Proposed Changes
+
+### 1. Project Configuration
+-   **Install Capacitor**: `@capacitor/core`, `@capacitor/cli`, `@capacitor/android`.
+-   **Initialize**: Run `npx cap init`.
+-   **Add Android Platform**: `npx cap add android`.
+
+### 2. Native Plugins Installation
+-   **File System**: `@capacitor/filesystem` (To save data to device storage).
+-   **Contacts**: `@capacitor/contacts` (To read/write real phone contacts).
+-   **Notifications**: `@capacitor/local-notifications` (To simulate Alarms).
+-   **Excel**: `xlsx` (SheetJS) for Import/Export logic.
+
+### 3. Code Refactoring
+
+#### [MODIFY] src/services/storage.js
+-   **Change**: Replace `localforage` with `Filesystem` API.
+-   **Logic**:
+    -   Read/Write `data.json` and `contacts.json` to the `Documents` directory.
+    -   This ensures data persists on the phone's storage.
+
+#### [MODIFY] src/pages/DataPage.jsx
+-   **New Feature**: Add "Export Excel" and "Import Excel" buttons.
+-   **Logic**: Use `xlsx` to parse/write Excel files. Use `Filesystem` to save the exported `.xlsx` file to the device.
+
+#### [MODIFY] src/pages/ContactsPage.jsx
+-   **Refactor**: Replace simulated import/export with `Contacts.getContacts()` and `Contacts.saveContact()`.
+-   **Refactor**: Replace `alert` alarm with `LocalNotifications.schedule()`.
+
+## Verification Plan
+1.  **Code Verification**: I will verify the code compiles and the logic for calling native plugins is correct.
+2.  **Native Verification (User Side)**:
+    -   User runs `npx cap open android`.
+    -   User builds and runs on a real device.
+    -   User verifies permissions (Contacts, Notifications) are requested.

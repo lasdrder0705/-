@@ -1,0 +1,6 @@
+# Tasks
+
+- [ ] Fix app title display issue <!-- id: 0 -->
+    - [ ] Locate "安卓管理助手" string in codebase <!-- id: 1 -->
+    - [ ] Update string to "爱雪专用牙科软件" <!-- id: 2 -->
+    - [ ] Verify changes <!-- id: 3 -->

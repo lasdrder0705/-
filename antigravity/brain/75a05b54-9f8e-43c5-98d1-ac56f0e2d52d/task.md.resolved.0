@@ -1,0 +1,8 @@
+# Registry Backup
+
+- [ ] Create backup directory with timestamp <!-- id: 0 -->
+- [ ] Export HKLM (Local Machine) <!-- id: 1 -->
+- [ ] Export HKCU (Current User) <!-- id: 2 -->
+- [ ] Export HKCR (Classes Root) <!-- id: 3 -->
+- [ ] Export HKU (Users) <!-- id: 4 -->
+- [ ] Export HKCC (Current Config) <!-- id: 5 -->

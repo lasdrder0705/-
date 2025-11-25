@@ -1,0 +1,72 @@
+# Android-Style Table & Alarm App Implementation Plan
+
+## Goal
+Create a mobile-first web application that simulates a native Android experience.
+Features:
+1.  **Data Management**: Complex table data entry optimized for mobile, date filtering, and auto-calculation.
+2.  **Contact & Alarm**: Contact management with duplicate detection and alarm scheduling.
+
+## User Review Required
+> [!NOTE]
+> This will be built as a **Progressive Web App (PWA)** using React. It will run in the browser but look and feel like a native Android app. It cannot directly access the phone's native alarm clock or system contacts due to browser security sandboxing, but we will simulate these features (in-app notifications and simulated contact import).
+
+## Proposed Changes
+
+### Tech Stack
+-   **Core**: React, Vite
+-   **UI**: Material UI (MUI) - Native Android look
+-   **Routing**: React Router
+-   **State/Storage**: LocalForage (IndexedDB wrapper) for persistent data
+
+### Component Structure
+
+#### [NEW] src/layouts/MainLayout.jsx
+-   App Bar (Header)
+-   Bottom Navigation (Tabs: Data, Contacts)
+
+#### [NEW] src/pages/DataPage.jsx
+-   **View Mode**: Toggle between "Card List" (Mobile friendly) and "Table Grid" (Dense).
+-   **Date Filter**: Date Range Picker.
+-   **Summary**: Sticky footer or header showing sums (Receivable, Received, Arrears, etc.).
+-   **Entry**: FAB (+) to open `DataEntryDialog`.
+
+#### [NEW] src/components/DataEntryDialog.jsx
+-   Full-screen dialog for comfortable input.
+-   Dropdowns for: Gender, Payment Method, Teams, etc.
+-   Auto-calculation fields (e.g., Balance = Receivable - Received).
+
+#### [NEW] src/pages/ContactsPage.jsx
+-   List of contacts.
+-   Search bar.
+-   "Import" button (Simulates reading contacts).
+-   "Add" button.
+
+#### [NEW] src/components/ContactDialog.jsx
+-   Inputs: Name, Phone, Address.
+-   **Duplicate Check Logic**:
+    -   On Save/Import, check if Phone exists.
+    -   If exists, prompt user: [Replace] [Overwrite] [Add as New].
+
+#### [NEW] src/services/storage.js
+-   `saveRecord(record)`
+-   `getRecords(startDate, endDate)`
+-   `saveContact(contact, mode)` (mode: replace, new, etc.)
+
+## Verification Plan
+
+### Automated Tests
+-   N/A (Focusing on manual UX verification)
+
+### Manual Verification
+1.  **Data Entry**:
+    -   Add a record using the mobile form.
+    -   Verify calculations (e.g., Arrears) update automatically.
+    -   Verify the record appears in the list.
+2.  **Calculations**:
+    -   Filter by date range.
+    -   Check if the "Total" at the bottom is correct.
+3.  **Contacts**:
+    -   Add a contact "John Doe, 123456".
+    -   Try to add "Jane Doe, 123456" (Same number).
+    -   Verify the "Duplicate Conflict" dialog appears.
+    -   Test "Replace" (Updates name to Jane), "Add New" (Creates duplicate number entry).

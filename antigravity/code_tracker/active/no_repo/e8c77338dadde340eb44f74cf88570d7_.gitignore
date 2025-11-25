@@ -1,0 +1,15 @@
+¼oauth_creds.json
+google_accounts.json
+antigravity-browser-profile/
+registry_backups/
+tmp/
+installation_id
+state.json
+node_modules/
+build/
+dist/
+.gradle/
+.idea/
+*.class
+*.apk
+|*cascade08|¼*cascade082-file:///C:/Users/lasrorder/.gemini/.gitignore

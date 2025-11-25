@@ -1,0 +1,15 @@
+# App Title Fix Walkthrough
+
+## Changes
+Updated the hardcoded app title in the following files:
+
+### [src/layouts/MainLayout.jsx](file:///c:/Users/lasrorder/.gemini/antigravity/scratch/android-table-alarm/src/layouts/MainLayout.jsx)
+Changed the AppBar title from "安卓管理助手" to "爱雪专用牙科软件".
+
+### [index.html](file:///c:/Users/lasrorder/.gemini/antigravity/scratch/android-table-alarm/index.html)
+Changed the HTML document title from "安卓管理助手" to "爱雪专用牙科软件".
+
+## Verification
+- Checked [src/layouts/MainLayout.jsx](file:///c:/Users/lasrorder/.gemini/antigravity/scratch/android-table-alarm/src/layouts/MainLayout.jsx) content.
+- Checked [index.html](file:///c:/Users/lasrorder/.gemini/antigravity/scratch/android-table-alarm/index.html) content.
+- The app should now display the correct title in the header bar and browser tab.

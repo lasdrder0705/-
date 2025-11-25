@@ -1,0 +1,13 @@
+# Fix App Title
+
+## Goal
+Update the app title from "安卓管理助手" to "爱雪专用牙科软件" in the UI.
+
+## Proposed Changes
+### UI
+- Locate the hardcoded title string in the React components.
+- Update it to the new title.
+
+## Verification
+- Verify the string is updated in the code.
+- User will verify in the emulator.

@@ -1,0 +1,33 @@
+# Modify Data Entry Form
+
+## Goal
+Update the data entry form to remove the physician field, rename and update the team field with manual input support, and add an address field.
+
+## Proposed Changes
+### [src/components/DataEntryDialog.jsx](file:///c:/Users/lasrorder/.gemini/antigravity/scratch/android-table-alarm/src/components/DataEntryDialog.jsx)
+- **Remove** `DOCTORS` constant and "就诊医生" field.
+- **Update** `TEAMS` constant to `['金爱雪+金荣静', '金爱雪+金顺云']`.
+- **State**:
+    - Add `address` to `formData` state.
+    - Add `teamSelect` state to handle the dropdown logic (Preset vs '其他').
+- **Logic**:
+    - Initialize `address` in `useEffect`.
+    - Implement logic to handle "Other" team selection:
+        - If `formData.team` is not in presets, `teamSelect` defaults to '其他'.
+        - Show a `TextField` when `teamSelect` is '其他'.
+- **UI**:
+    - Add `TextField` for `address` in the "Basic Info" section.
+    - Remove "就诊医生" selection.
+    - Rename "渠道团队" to "团队".
+    - Replace simple Team `Select` with the new conditional rendering (Select + optional TextField).
+
+### [src/pages/DataPage.jsx](file:///c:/Users/lasrorder/.gemini/antigravity/scratch/android-table-alarm/src/pages/DataPage.jsx)
+- Verify `address` is displayed correctly (already seems to be present in code, will double check during verification).
+
+## Verification
+- Open "New Record" dialog.
+- Verify "Address" field exists and saves correctly.
+- Verify "Attending Physician" field is gone.
+- Verify "Team" dropdown has correct options.
+- Verify selecting "Other" in Team allows manual input.
+- Verify saving a record with custom team name works and persists.

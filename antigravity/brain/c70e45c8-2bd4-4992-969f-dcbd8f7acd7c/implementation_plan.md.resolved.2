@@ -1,0 +1,38 @@
+# Android-Style Table & Alarm App Implementation Plan - Phase 3
+
+## Goal
+Implement a "Payment History" (Billing) feature to track individual payments for each customer record.
+
+## User Review Required
+> [!NOTE]
+> **Data Structure Change**: Records will now include a `payments` array: `[{ id, date, amount, method }]`.
+> **Logic Change**: The "Received" (实收金额) field will now be the sum of all records in the Payment History. For legacy records without history, the initial "Received" value is treated as a "Initial Balance" payment.
+
+## Proposed Changes
+
+### Data Entry & Billing
+#### [MODIFY] src/components/DataEntryDialog.jsx
+-   **State**: Add `payments` array to state.
+-   **UI**:
+    -   Add a "Payment History" section (List of past payments).
+    -   Add a "New Payment" sub-form (Amount, Date, Method).
+    -   **Logic**: When a new payment is added:
+        1.  Push to `payments` array.
+        2.  Recalculate `received` = Sum of all payments.
+        3.  Recalculate `arrears` = `receivable` - `received`.
+-   **Legacy Support**: If opening a record with `received > 0` but no `payments`, create a synthetic "Initial Payment" record so the math works.
+
+## Verification Plan
+
+### Manual Verification
+1.  **Legacy Record**:
+    -   Open an existing record with 500 Received.
+    -   Verify "Payment History" shows "Initial Payment: 500".
+2.  **Add Payment**:
+    -   Add a new payment of 200.
+    -   Verify "Received" updates to 700.
+    -   Verify "Arrears" decreases by 200.
+3.  **Save & Reopen**:
+    -   Save the record.
+    -   Reopen it.
+    -   Verify the payment history list is preserved.

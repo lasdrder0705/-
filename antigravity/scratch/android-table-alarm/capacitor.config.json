@@ -1,0 +1,8 @@
+{
+  "appId": "com.example.androidtablealarm",
+  "appName": "AndroidTableAlarm",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

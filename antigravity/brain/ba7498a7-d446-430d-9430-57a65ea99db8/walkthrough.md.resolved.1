@@ -1,0 +1,26 @@
+# Data Entry Form Updates Walkthrough
+
+## Changes
+### [src/components/DataEntryDialog.jsx](file:///c:/Users/lasrorder/.gemini/antigravity/scratch/android-table-alarm/src/components/DataEntryDialog.jsx)
+- **Removed**: "就诊医生" (Attending Physician) field.
+- **Updated**: "渠道团队" renamed to "团队".
+- **Updated**: Team options are now:
+    - 金爱雪+金荣静
+    - 金爱雪+金顺云
+    - 其他 (Select to manually input team name)
+- **Added**: "Address" (地址) input field in the Basic Info section.
+
+## Verification Steps
+1. **Open App**: Launch the app on your emulator or device.
+2. **New Record**: Click the "+" button to create a new record.
+3. **Check Fields**:
+    - Verify "就诊医生" field is **GONE**.
+    - Verify "地址" field is **PRESENT** under "联系方式".
+    - Verify "团队" field label is correct.
+4. **Test Team Selection**:
+    - Select "金爱雪+金荣静".
+    - Select "其他", then type a custom team name (e.g., "Test Team").
+5. **Save & Verify**:
+    - Fill in required fields (Name, etc.) and the new Address.
+    - Save the record.
+    - Verify in the list view that the Address and Team are displayed correctly.

@@ -1,0 +1,31 @@
+# Android Table & Alarm App Walkthrough
+
+I have built a **Progressive Web App (PWA)** that functions like an Android application. It includes a comprehensive data management system and a contact/alarm manager.
+
+## Features Implemented
+
+### 1. Data Management (Table)
+-   **Mobile-First Design**: Default view is a "Card List" optimized for phone screens. You can switch to "Table View" for a dense overview.
+-   **Data Entry**: A full-screen dialog allows easy entry of complex data (Name, Gender, Payment, Team, Doctor, Projects, etc.).
+-   **Auto-Calculation**:
+    -   **Arrears** are automatically calculated as `Receivable - Received`.
+    -   **Totals** for Receivable, Received, and Arrears are shown at the top.
+-   **Filtering**: Filter records by a Date Range.
+
+### 2. Contacts & Alarm
+-   **Contact List**: Manage your contacts with Name, Phone, and Address.
+-   **Duplicate Detection**:
+    -   When adding or importing a contact, if the phone number already exists, you are prompted to **Replace** the old contact or **Add as New**.
+-   **Alarm**:
+    -   Click the **Alarm Icon** on any contact to set a reminder time.
+    -   (Note: This uses in-app notifications as browser sandboxing prevents accessing the system clock directly).
+-   **Import**: A "Simulate Import" button demonstrates bringing in contacts from an external source.
+
+## How to Run
+1.  Open the terminal in the project directory: `C:\Users\lasrorder\.gemini\antigravity\scratch\android-table-alarm`
+2.  Run `npm run dev`
+3.  Open the provided Local URL in your browser (e.g., `http://localhost:5173`).
+4.  To test the "Mobile" feel, use your browser's DevTools (F12) and toggle the Device Toolbar (Ctrl+Shift+M).
+
+## Screenshots
+(Generated UI would appear here in a real demo)

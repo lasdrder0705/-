@@ -1,0 +1,48 @@
+# Android-Style Table & Alarm App Implementation Plan - Phase 2
+
+## Goal
+Enhance the application with editing capabilities, bi-directional contact sync (simulation), and workflow integration between Contacts and Data pages.
+
+## User Review Required
+> [!NOTE]
+> "Export to Contacts" will be a simulation as web apps cannot write directly to the phone's native contact store without specific native APIs (which are limited in standard PWAs).
+> "Supplementary Payment" will be implemented as editing the existing record to update the "Received" amount, which automatically recalculates "Arrears".
+
+## Proposed Changes
+
+### Data Management Enhancements
+#### [MODIFY] src/components/DataEntryDialog.jsx
+-   Add `initialData` prop to support "Edit Mode".
+-   If editing, pre-fill all fields.
+-   Update [handleSave](file:///C:/Users/lasrorder/.gemini/antigravity/scratch/android-table-alarm/src/components/DataEntryDialog.jsx#74-82) to call `updateRecord` instead of [saveRecord](file:///C:/Users/lasrorder/.gemini/antigravity/scratch/android-table-alarm/src/services/storage.js#24-30) if an ID exists.
+
+#### [MODIFY] src/pages/DataPage.jsx
+-   Add **Edit** (pencil) icon to List and Table views.
+-   Handle `location.state` to detect if the user came from "Contacts" page with pre-filled data.
+-   If `location.state` has contact info, automatically open the [DataEntryDialog](file:///C:/Users/lasrorder/.gemini/antigravity/scratch/android-table-alarm/src/components/DataEntryDialog.jsx#16-177) with that info filled.
+
+#### [MODIFY] src/services/storage.js
+-   Ensure [saveRecord](file:///C:/Users/lasrorder/.gemini/antigravity/scratch/android-table-alarm/src/services/storage.js#24-30) handles updates (upsert) correctly (already implemented, but verifying).
+
+### Contact Management Enhancements
+#### [MODIFY] src/pages/ContactsPage.jsx
+-   **Rename** "Import" button to "从通讯录中导入" (Import from Contacts).
+-   **Add** "导出到通讯录" (Export to Contacts) button (Simulated alert).
+-   **Add** "添加到报表" (Add to Report) button on each contact card.
+    -   Action: Navigate to `/data` with `{ state: { newRecordFromContact: contact } }`.
+
+## Verification Plan
+
+### Manual Verification
+1.  **Edit Record**:
+    -   Click "Edit" on a record.
+    -   Change "Received" amount (Supplementary Payment).
+    -   Save and verify "Arrears" updated in the list.
+2.  **Contacts Workflow**:
+    -   Go to Contacts.
+    -   Click "Add to Report" on a contact.
+    -   Verify app switches to Data page.
+    -   Verify Dialog opens automatically with Name/Phone filled.
+3.  **Export**:
+    -   Click "Export to Contacts".
+    -   Verify success message.

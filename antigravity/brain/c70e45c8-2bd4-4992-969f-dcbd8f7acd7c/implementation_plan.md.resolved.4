@@ -1,0 +1,44 @@
+# Android-Style Table & Alarm App Implementation Plan - Phase 4
+
+## Goal
+Refine the Data Entry form based on user feedback: Add Address, Remove Doctor, and update Team selection logic.
+
+## User Review Required
+> [!NOTE]
+> **Schema Changes**:
+> - [NEW] `address`: String
+> - [DELETE] `doctor`: The field will be removed from the UI. Existing data will retain it but it won't be shown.
+> - [MODIFY] `team`: Options changed to ['雪静', '雪云', '其他']. Selecting '其他' allows manual input.
+
+## Proposed Changes
+
+### Data Entry Form
+#### [MODIFY] src/components/DataEntryDialog.jsx
+-   **State**:
+    -   Add `address`.
+    -   Remove `doctor`.
+    -   Add `isCustomTeam` (boolean) or logic to handle "Other".
+-   **UI**:
+    -   **Basic Info**: Add "Address" (地址) TextField.
+    -   **Business Info**:
+        -   Remove "Doctor" (就诊医生) field.
+        -   Update "Team" (团队) field:
+            -   Change label to "团队".
+            -   Options: `['雪静', '雪云', '其他']`.
+            -   If "其他" is selected, show a secondary TextField for manual input.
+
+### Data Display
+#### [MODIFY] src/pages/DataPage.jsx
+-   **List View**: Remove "Doctor" display. Add "Address" if space permits or in details.
+-   **Table View**: Remove "Doctor" column. Add "Address" column.
+
+## Verification Plan
+### Manual Verification
+1.  **New Record**:
+    -   Open "New Record".
+    -   Verify "Address" field exists.
+    -   Verify "Doctor" field is gone.
+    -   Select "Team" -> "其他". Verify input box appears. Enter "Custom Team". Save.
+2.  **View Record**:
+    -   Verify the saved record shows "Custom Team" in the list/table.
+    -   Verify "Address" is saved and shown.
