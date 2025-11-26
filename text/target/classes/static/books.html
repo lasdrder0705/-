@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书浏览 - 在线图书销售系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div id="navbar"></div>
+
+    <div class="container">
+        <h1 style="color: white; margin: 30px 0 20px;">图书浏览</h1>
+
+        <!-- 搜索框 -->
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="搜索图书名称或作者...">
+            <button onclick="searchBooks()">搜索</button>
+        </div>
+
+        <!-- 分类过滤 -->
+        <div class="category-filter">
+            <button class="active" onclick="filterByCategory(null)">全部</button>
+            <div id="categoryButtons"></div>
+        </div>
+
+        <!-- 图书列表 -->
+        <div id="booksContainer" class="books-grid"></div>
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <h2>没有找到图书</h2>
+            <p>请尝试其他搜索关键词或分类</p>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        const user = checkLogin();
+        let allBooks = [];
+        let categories = [];
+
+        if (user) {
+            document.getElementById('navbar').innerHTML = createNavbar('books');
+            loadCategories();
+            loadBooks();
+        }
+
+        async function loadCategories() {
+            try {
+                categories = await apiRequest('/books/categories');
+                const container = document.getElementById('categoryButtons');
+                container.innerHTML = categories.map(cat =>
+                    `<button onclick="filterByCategory(${cat.categoryId})">${cat.categoryName}</button>`
+                ).join('');
+            } catch (error) {
+                console.error('加载分类失败:', error);
+            }
+        }
+
+        async function loadBooks() {
+            try {
+                allBooks = await apiRequest('/books');
+                displayBooks(allBooks);
+            } catch (error) {
+                console.error('加载图书失败:', error);
+            }
+        }
+
+        function displayBooks(books) {
+            const container = document.getElementById('booksContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            if (books.length === 0) {
+                container.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            container.style.display = 'grid';
+            emptyState.style.display = 'none';
+
+            container.innerHTML = books.map(book => `
+                <div class="book-card">
+                    <img src="${book.coverImage}?v=${new Date().getTime()}" alt="${book.title}" onerror="this.src='https://via.placeholder.com/250x300?text=' + encodeURIComponent('${book.title}')">
+                    <div class="book-info">
+                        <div class="book-title" title="${book.title}">${book.title}</div>
+                        <div class="book-author">${book.author}</div>
+                        <div style="font-size: 12px; color: #999; margin-bottom: 8px;">分类: ${book.categoryName || '未分类'}</div>
+                        <div style="font-size: 12px; color: #999; margin-bottom: 8px;">库存: ${book.stock} 本</div>
+                        <div class="book-price">${formatPrice(book.price)}</div>
+                        <div class="book-actions">
+                            <button class="btn-primary" onclick="addToCart(${book.bookId})" ${book.stock === 0 ? 'disabled' : ''}>
+                                ${book.stock === 0 ? '已售罄' : '加入购物车'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function searchBooks() {
+            const keyword = document.getElementById('searchInput').value.trim();
+            if (!keyword) {
+                displayBooks(allBooks);
+                return;
+            }
+
+            try {
+                const books = await apiRequest(`/books/search?keyword=${encodeURIComponent(keyword)}`);
+                displayBooks(books);
+            } catch (error) {
+                showMessage('搜索失败', 'error');
+            }
+        }
+
+        async function filterByCategory(categoryId) {
+            // 更新按钮激活状态
+            const buttons = document.querySelectorAll('.category-filter button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (categoryId === null) {
+                displayBooks(allBooks);
+            } else {
+                const filtered = allBooks.filter(book => book.categoryId === categoryId);
+                displayBooks(filtered);
+            }
+        }
+
+        async function addToCart(bookId) {
+            try {
+                await apiRequest('/cart', 'POST', {
+                    userId: user.userId,
+                    bookId: bookId,
+                    quantity: 1
+                });
+                showMessage('已添加到购物车', 'success');
+            } catch (error) {
+                showMessage('添加失败', 'error');
+            }
+        }
+
+        // 搜索框回车事件
+        document.getElementById('searchInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                searchBooks();
+            }
+        });
+    </script>
+</body>
+
+</html>

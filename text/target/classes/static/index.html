@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首页 - 在线图书销售系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div id="navbar"></div>
+
+    <div class="container">
+        <div style="background: white; border-radius: 15px; padding: 40px; margin: 30px 0; text-align: center;">
+            <h1 style="color: #667eea; font-size: 48px; margin-bottom: 20px;">📚 欢迎来到在线图书销售系统</h1>
+            <p style="font-size: 20px; color: #666; margin-bottom: 30px;">发现好书，享受阅读的乐趣</p>
+            <a href="books.html"
+                style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; padding: 15px 40px; border-radius: 25px; font-size: 18px; font-weight: 600; transition: transform 0.3s;"
+                onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                开始浏览图书
+            </a>
+        </div>
+
+        <div style="margin-top: 40px;">
+            <h2 style="color: white; text-align: center; margin-bottom: 30px;">热门图书推荐</h2>
+            <div id="booksContainer" class="books-grid"></div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        const user = checkLogin();
+        if (user) {
+            document.getElementById('navbar').innerHTML = createNavbar('home');
+            loadFeaturedBooks();
+        }
+
+        async function loadFeaturedBooks() {
+            try {
+                const books = await apiRequest('/books');
+                const featured = books.slice(0, 6); // 显示前6本书
+
+                const container = document.getElementById('booksContainer');
+                container.innerHTML = featured.map(book => `
+                    <div class="book-card">
+                        <img src="${book.coverImage || 'https://via.placeholder.com/250x300?text=' + encodeURIComponent(book.title)}" alt="${book.title}">
+                        <div class="book-info">
+                            <div class="book-title">${book.title}</div>
+                            <div class="book-author">${book.author}</div>
+                            <div class="book-price">${formatPrice(book.price)}</div>
+                            <div class="book-actions">
+                                <button class="btn-primary" onclick="addToCart(${book.bookId})">加入购物车</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('加载图书失败:', error);
+            }
+        }
+
+        async function addToCart(bookId) {
+            const user = getCurrentUser();
+            try {
+                await apiRequest('/cart', 'POST', {
+                    userId: user.userId,
+                    bookId: bookId,
+                    quantity: 1
+                });
+                showMessage('已添加到购物车', 'success');
+            } catch (error) {
+                showMessage('添加失败', 'error');
+            }
+        }
+    </script>
+</body>
+
+</html>

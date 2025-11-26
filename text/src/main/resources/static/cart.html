@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>购物车 - 在线图书销售系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div id="navbar"></div>
+
+    <div class="container">
+        <h1 style="color: white; margin: 30px 0 20px;">我的购物车</h1>
+
+        <div style="margin-bottom: 20px;">
+            <input type="text" id="searchInput" placeholder="搜索购物车商品..."
+                style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ddd; font-size: 16px;"
+                oninput="displayCart()">
+        </div>
+        <div id="cartContainer"></div>
+        <div id="emptyCart" class="empty-state" style="display: none;">
+            <h2>购物车还是空的</h2>
+            <p>去看看有什么好书吧！</p>
+            <a href="books.html" class="btn-primary"
+                style="display: inline-block; margin-top: 20px; text-decoration: none;">浏览图书</a>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        const user = checkLogin();
+        let cartItems = [];
+
+        if (user) {
+            document.getElementById('navbar').innerHTML = createNavbar('cart');
+            loadCart();
+        }
+
+        async function loadCart() {
+            try {
+                cartItems = await apiRequest(`/cart/${user.userId}`);
+                displayCart();
+            } catch (error) {
+                console.error('加载购物车失败:', error);
+                showMessage('加载购物车失败', 'error');
+            }
+        }
+
+        function displayCart() {
+            const container = document.getElementById('cartContainer');
+            const emptyCart = document.getElementById('emptyCart');
+
+            if (cartItems.length === 0) {
+                container.innerHTML = '';
+                emptyCart.style.display = 'block';
+                return;
+            }
+
+            emptyCart.style.display = 'none';
+
+            const searchText = document.getElementById('searchInput') ? document.getElementById('searchInput').value.toLowerCase() : '';
+            const filteredItems = cartItems.filter(item =>
+                item.bookTitle.toLowerCase().includes(searchText) ||
+                item.bookAuthor.toLowerCase().includes(searchText)
+            );
+
+            if (filteredItems.length === 0 && cartItems.length > 0) {
+                container.innerHTML = '<div class="empty-state"><p>没有找到匹配的商品</p></div>';
+                return;
+            }
+
+            let totalAmount = 0;
+            filteredItems.forEach(item => {
+                totalAmount += item.bookPrice * item.quantity;
+            });
+
+            container.innerHTML = `
+                <div style="background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>图书信息</th>
+                                <th>单价</th>
+                                <th>数量</th>
+                                <th>小计</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${filteredItems.map(item => `
+                                <tr>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 15px;">
+                                            <img src="${item.coverImage || 'https://via.placeholder.com/60x80?text=Book'}" 
+                                                 alt="${item.bookTitle}" 
+                                                 style="width: 60px; height: 80px; object-fit: cover; border-radius: 4px;">
+                                            <div>
+                                                <div style="font-weight: 600; margin-bottom: 5px;">${item.bookTitle}</div>
+                                                <div style="font-size: 14px; color: #777;">${item.bookAuthor}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="color: #dc3545; font-weight: 600;">${formatPrice(item.bookPrice)}</td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <button class="btn-secondary" onclick="updateQuantity(${item.cartId}, ${item.quantity - 1})" ${item.quantity <= 1 ? 'disabled' : ''}>-</button>
+                                            <span style="min-width: 30px; text-align: center; font-weight: 600;">${item.quantity}</span>
+                                            <button class="btn-secondary" onclick="updateQuantity(${item.cartId}, ${item.quantity + 1})">+</button>
+                                        </div>
+                                    </td>
+                                    <td style="color: #dc3545; font-weight: 600; font-size: 18px;">${formatPrice(item.bookPrice * item.quantity)}</td>
+                                    <td>
+                                        <button class="btn-danger" onclick="removeItem(${item.cartId})">删除</button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    
+                    <div style="margin-top: 30px; text-align: right; padding-top: 20px; border-top: 2px solid #e0e0e0;">
+                        <div style="font-size: 24px; margin-bottom: 20px;">
+                            总计: <span style="color: #dc3545; font-weight: bold;">${formatPrice(totalAmount)}</span>
+                        </div>
+                        <button class="btn-danger" onclick="clearCart()" style="font-size: 18px; padding: 15px 40px; margin-right: 10px; background-color: #dc3545;">清空购物车</button>
+                        <button class="btn-success" onclick="checkout()" style="font-size: 18px; padding: 15px 40px;">去结算</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function updateQuantity(cartId, newQuantity) {
+            if (newQuantity < 1) return;
+
+            try {
+                await apiRequest(`/cart/${cartId}`, 'PUT', { quantity: newQuantity });
+                await loadCart();
+                showMessage('数量已更新', 'success');
+            } catch (error) {
+                showMessage('更新失败', 'error');
+            }
+        }
+
+        async function removeItem(cartId) {
+            if (!confirm('确定要删除这本图书吗？')) return;
+
+            try {
+                await apiRequest(`/cart/${cartId}`, 'DELETE');
+                await loadCart();
+                showMessage('已删除', 'success');
+            } catch (error) {
+                showMessage('删除失败', 'error');
+            }
+        }
+
+        async function clearCart() {
+            console.log('clearCart function called');
+            if (!confirm('确定要清空购物车吗？')) {
+                console.log('User cancelled clear cart');
+                return;
+            }
+
+            try {
+                console.log('Sending delete request for user:', user.userId);
+                await apiRequest(`/cart/clear/${user.userId}`, 'DELETE');
+                console.log('Delete request successful, reloading cart');
+                await loadCart();
+                showMessage('购物车已清空', 'success');
+            } catch (error) {
+                console.error('Clear cart failed:', error);
+                showMessage('清空失败', 'error');
+            }
+        }
+
+        async function checkout() {
+            console.log('checkout function called');
+            if (cartItems.length === 0) {
+                showMessage('购物车为空', 'error');
+                return;
+            }
+
+            const address = prompt('请输入收货地址：', user.address || '');
+            if (!address) {
+                console.log('User cancelled checkout or empty address');
+                return;
+            }
+
+            try {
+                console.log('Sending order request with address:', address);
+                const order = await apiRequest('/orders', 'POST', {
+                    userId: user.userId,
+                    shippingAddress: address
+                });
+                console.log('Order created:', order);
+
+                showMessage('订单创建成功！订单号：' + order.orderNumber, 'success');
+                setTimeout(() => {
+                    window.location.href = 'orders.html';
+                }, 2000);
+            } catch (error) {
+                console.error('Checkout failed:', error);
+                showMessage('创建订单失败: ' + error.message, 'error');
+            }
+        }
+    </script>
+</body>
+
+</html>

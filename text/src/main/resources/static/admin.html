@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台 - 在线图书销售系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div id="navbar"></div>
+
+    <div class="container">
+        <h1 style="color: white; margin: 30px 0 20px;">管理后台</h1>
+
+        <!-- 标签切换 -->
+        <div style="background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px;">
+            <div style="display: flex; gap: 10px; border-bottom: 2px solid #e0e0e0; padding-bottom: 10px;">
+                <button class="tab-btn active" onclick="switchTab('books')">图书管理</button>
+                <button class="tab-btn" onclick="switchTab('orders')">订单管理</button>
+                <button class="tab-btn" onclick="switchTab('users')">用户管理</button>
+            </div>
+        </div>
+
+        <!-- 图书管理 -->
+        <div id="booksTab" class="tab-content">
+            <div style="background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px;">
+                <h2 style="margin-bottom: 20px;">添加新图书</h2>
+                <form id="addBookForm" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>书名</label>
+                        <input type="text" name="title" required>
+                    </div>
+                    <div class="form-group">
+                        <label>作者</label>
+                        <input type="text" name="author" required>
+                    </div>
+                    <div class="form-group">
+                        <label>分类</label>
+                        <select name="categoryId" id="categorySelect" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>价格</label>
+                        <input type="number" name="price" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>库存</label>
+                        <input type="number" name="stock" required>
+                    </div>
+                    <div class="form-group">
+                        <label>出版社</label>
+                        <input type="text" name="publisher">
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>简介</label>
+                        <textarea name="description" rows="3"></textarea>
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>封面图片URL</label>
+                        <input type="text" name="coverImage">
+                    </div>
+                    <div style="grid-column: 1 / -1;">
+                        <button type="submit" class="btn-primary">添加图书</button>
+                    </div>
+                </form>
+            </div>
+
+            <div style="background: white; border-radius: 12px; padding: 20px;">
+                <h2 style="margin-bottom: 20px;">图书列表</h2>
+                <div id="booksContainer"></div>
+            </div>
+        </div>
+
+        <!-- 订单管理 -->
+        <div id="ordersTab" class="tab-content" style="display: none;">
+            <div style="background: white; border-radius: 12px; padding: 20px;">
+                <h2 style="margin-bottom: 20px;">所有订单</h2>
+                <div id="ordersContainer"></div>
+            </div>
+        </div>
+
+        <!-- 用户管理 -->
+        <div id="usersTab" class="tab-content" style="display: none;">
+            <div style="background: white; border-radius: 12px; padding: 20px;">
+                <h2 style="margin-bottom: 20px;">用户列表</h2>
+                <div id="usersContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        const user = checkLogin();
+
+        if (user) {
+            if (user.role !== 'admin') {
+                showMessage('无权访问管理后台', 'error');
+                setTimeout(() => window.location.href = 'index.html', 2000);
+            } else {
+                document.getElementById('navbar').innerHTML = createNavbar('admin');
+                loadCategories();
+                loadBooks();
+            }
+        }
+
+        async function loadCategories() {
+            try {
+                const categories = await apiRequest('/books/categories');
+                const select = document.getElementById('categorySelect');
+                select.innerHTML = categories.map(cat =>
+                    `<option value="${cat.categoryId}">${cat.categoryName}</option>`
+                ).join('');
+            } catch (error) {
+                console.error('加载分类失败:', error);
+            }
+        }
+
+        async function loadBooks() {
+            try {
+                const books = await apiRequest('/books');
+                const container = document.getElementById('booksContainer');
+                container.innerHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>书名</th>
+                                <th>作者</th>
+                                <th>分类</th>
+                                <th>价格</th>
+                                <th>库存</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${books.map(book => `
+                                <tr>
+                                    <td>${book.bookId}</td>
+                                    <td>${book.title}</td>
+                                    <td>${book.author}</td>
+                                    <td>${book.categoryName}</td>
+                                    <td>${formatPrice(book.price)}</td>
+                                    <td>${book.stock}</td>
+                                    <td>
+                                        <button class="btn-danger" onclick="deleteBook(${book.bookId})">删除</button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } catch (error) {
+                console.error('加载图书失败:', error);
+            }
+        }
+
+        async function loadOrders() {
+            try {
+                const orders = await apiRequest('/orders');
+                const container = document.getElementById('ordersContainer');
+                container.innerHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>订单号</th>
+                                <th>用户ID</th>
+                                <th>总金额</th>
+                                <th>状态</th>
+                                <th>下单时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${orders.map(order => `
+                                <tr>
+                                    <td>${order.orderNumber}</td>
+                                    <td>${order.userId}</td>
+                                    <td>${formatPrice(order.totalAmount)}</td>
+                                    <td>${getOrderStatusText(order.status)}</td>
+                                    <td>${formatDate(order.createdAt)}</td>
+                                    <td>
+                                        <select onchange="updateOrderStatus(${order.orderId}, this.value)" 
+                                                style="padding: 5px; border-radius: 4px; border: 1px solid #ddd;">
+                                            <option value="">修改状态</option>
+                                            <option value="pending">待处理</option>
+                                            <option value="processing">处理中</option>
+                                            <option value="shipped">已发货</option>
+                                            <option value="delivered">已送达</option>
+                                            <option value="cancelled">已取消</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } catch (error) {
+                console.error('加载订单失败:', error);
+            }
+        }
+
+        async function loadUsers() {
+            try {
+                const users = await apiRequest('/users');
+                const container = document.getElementById('usersContainer');
+                container.innerHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>用户名</th>
+                                <th>邮箱</th>
+                                <th>电话</th>
+                                <th>角色</th>
+                                <th>注册时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${users.map(user => `
+                                <tr>
+                                    <td>${user.userId}</td>
+                                    <td>${user.username}</td>
+                                    <td>${user.email}</td>
+                                    <td>${user.phone || '-'}</td>
+                                    <td>${user.role === 'admin' ? '管理员' : '普通用户'}</td>
+                                    <td>${formatDate(user.createdAt)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } catch (error) {
+                console.error('加载用户失败:', error);
+            }
+        }
+
+        document.getElementById('addBookForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const book = {
+                title: formData.get('title'),
+                author: formData.get('author'),
+                categoryId: parseInt(formData.get('categoryId')),
+                price: parseFloat(formData.get('price')),
+                stock: parseInt(formData.get('stock')),
+                publisher: formData.get('publisher'),
+                description: formData.get('description'),
+                coverImage: formData.get('coverImage')
+            };
+
+            try {
+                await apiRequest('/books', 'POST', book);
+                showMessage('图书添加成功', 'success');
+                e.target.reset();
+                loadBooks();
+            } catch (error) {
+                showMessage('添加失败', 'error');
+            }
+        });
+
+        async function deleteBook(bookId) {
+            if (!confirm('确定要删除这本图书吗？')) return;
+
+            try {
+                await apiRequest(`/books/${bookId}`, 'DELETE');
+                showMessage('删除成功', 'success');
+                loadBooks();
+            } catch (error) {
+                showMessage('删除失败', 'error');
+            }
+        }
+
+        async function updateOrderStatus(orderId, status) {
+            if (!status) return;
+
+            try {
+                await apiRequest(`/orders/${orderId}/status`, 'PUT', { status });
+                showMessage('状态更新成功', 'success');
+                loadOrders();
+            } catch (error) {
+                showMessage('更新失败', 'error');
+            }
+        }
+
+        function switchTab(tab) {
+            // 隐藏所有标签内容
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            // 移除所有按钮的激活状态
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+            // 显示选中的标签
+            document.getElementById(tab + 'Tab').style.display = 'block';
+            event.target.classList.add('active');
+
+            // 加载对应数据
+            if (tab === 'books') loadBooks();
+            else if (tab === 'orders') loadOrders();
+            else if (tab === 'users') loadUsers();
+        }
+
+        // 添加标签按钮样式
+        const style = document.createElement('style');
+        style.textContent = `
+            .tab-btn {
+                padding: 10px 20px;
+                border: none;
+                background: #f8f9fa;
+                cursor: pointer;
+                border-radius: 8px 8px 0 0;
+                font-weight: 600;
+                transition: all 0.3s;
+            }
+            .tab-btn.active {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+            }
+            .tab-btn:hover:not(.active) {
+                background: #e9ecef;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+
+</html>
