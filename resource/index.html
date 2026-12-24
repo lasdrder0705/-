@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>相切检验台——直线与圆的位置关系</title>
+<style>
+:root{--ink:#1d2733;--mute:#5d6b7a;--line:#d5dce4;--bg:#f3f5f8;--circle:#1f6f8b;--ln:#c8553d;--ok:#2b7a4b;--accent:#1f6f8b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+h1{font-size:19px;margin:0}
+h2{font-size:15px;margin:0 0 8px}
+nav{display:flex;gap:6px}
+button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:5px 13px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+main{max-width:1240px;margin:16px auto;padding:0 16px;display:none;gap:16px;grid-template-columns:576px minmax(0,1fr)}
+main.show{display:grid}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+svg{display:block;width:100%;height:auto;background:#fff}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:5px 0}
+.row label{min-width:86px}
+.row input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+.row output{width:58px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=number]{font:inherit;width:96px;padding:3px 6px;border:1px solid var(--line);border-radius:5px}
+select{font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:5px;background:#fff}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;font-weight:normal}
+th{color:var(--mute)}
+.split{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px}
+@media(max-width:560px){.split{grid-template-columns:minmax(0,1fr)}}
+.hint{color:var(--mute);font-size:13.5px;margin:4px 0}
+.msg{font-weight:600;margin:6px 0 0;min-height:1.6em}
+.good{color:var(--ok)}.bad{color:var(--ln)}
+pre{background:#f7f9fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0;font:14px/1.6 Consolas,"DejaVu Sans Mono",monospace;overflow:auto}
+.log{max-height:150px;overflow:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>相切检验台</h1>
+  <nav>
+    <button id="tab1" class="on">活动一　看一看，算一算</button>
+    <button id="tab2">活动二　求基点，写程序</button>
+  </nav>
+</header>
+
+<main id="act1" class="show">
+  <section>
+    <div class="card"><svg id="main1" viewBox="0 0 560 560" role="img" aria-label="直线与圆的主视图"></svg>
+      <p class="hint">主视图比例：1 mm 对应 8 px，圆心为原点 O。</p></div>
+  </section>
+  <section>
+    <div class="card">
+      <div class="row"><span>例题</span><span id="presets" class="row" style="margin:0"></span></div>
+      <div class="row"><label for="r1">半径 r</label><input type="range" id="r1" min="5" max="30" step="1"><output id="r1o"></output></div>
+      <div class="row"><label for="k1">斜率 k</label><input type="range" id="k1" min="-300" max="300" step="5"><output id="k1o"></output></div>
+      <div class="row"><label for="m1">纵截距 m</label><input type="range" id="m1" min="-600" max="600" step="1"><output id="m1o"></output></div>
+      <div class="row" id="eq1"></div>
+    </div>
+    <div class="card">
+      <h2>只看主视图，直线与圆是什么位置关系？</h2>
+      <div class="row" id="answers"><button data-a="相交">相交</button><button data-a="相切">相切</button><button data-a="相离">相离</button>
+        <label style="margin-left:auto"><input type="checkbox" id="free"> 自由探究（始终显示数值）</label></div>
+      <p class="msg" id="msg1"></p>
+    </div>
+    <div class="card split">
+      <div>
+        <svg id="zoom" viewBox="0 0 230 230" role="img" aria-label="放大镜" style="border:1px solid var(--line)"></svg>
+        <div class="row"><input type="range" id="z1" min="0" max="100" step="1" aria-label="放大倍数"><output id="z1o"></output></div>
+        <p class="hint">放大镜中心为圆心到直线的垂足 H</p>
+      </div>
+      <table id="data1"></table>
+    </div>
+    <div class="card">
+      <div class="row"><h2 style="margin:0">判断记录</h2><span id="score" class="hint"></span><button id="csv" style="margin-left:auto">导出 CSV</button></div>
+      <div class="log"><table id="log"></table></div>
+    </div>
+  </section>
+</main>
+
+<main id="act2">
+  <section>
+    <div class="card"><svg id="main2" viewBox="0 0 560 560" role="img" aria-label="轮廓轨迹图"></svg>
+      <p class="hint">粗线为 P→T′→Q 的编程轨迹；空心圆圈为学生填写的 T′。</p></div>
+  </section>
+  <section>
+    <div class="card">
+      <div class="row"><label for="r2">半径 r</label><input type="number" id="r2" min="5" max="30" step="1" value="20">
+        <span>起点 P（<input type="number" id="px" step="1" value="30" aria-label="P 横坐标">，<input type="number" id="py" step="1" value="0" aria-label="P 纵坐标">）</span></div>
+      <div class="row"><label for="side">切点位置</label><select id="side"><option value="1">OP 的逆时针一侧</option><option value="-1">OP 的顺时针一侧</option></select>
+        <label for="dir" style="min-width:0">圆弧指令</label><select id="dir"><option>G03</option><option>G02</option></select>
+        <span><label for="qa">终点 Q 的方位角</label> <input type="number" id="qa" step="5" value="180" style="width:76px"> °</span></div>
+      <div class="row"><label>我算的切点</label>T′（<input type="number" id="tx" step="any" aria-label="T′ 横坐标">，<input type="number" id="ty" step="any" aria-label="T′ 纵坐标">）
+        <button id="check" class="on">检验</button></div>
+      <p class="msg" id="msg2"></p>
+    </div>
+    <div class="card"><h2>检验结果</h2><table id="data2"></table>
+      <div class="row"><label for="tol">半径差允许值</label><input type="number" id="tol" step="0.001" min="0" value="0.010"> mm
+        <span class="hint">示例值，实际以所用机床的参数设定为准</span></div></div>
+    <div class="card"><h2>对应的程序段</h2><pre id="code"></pre>
+      <p class="hint">教学示意，只含轮廓几何信息，不含主轴、刀具补偿和 Z 向动作，不能直接用于加工。</p></div>
+    <div class="card"><div class="row"><h2 style="margin:0">参考值</h2><button id="ref" disabled>显示各位小数的舍入结果</button></div>
+      <table id="refs"></table></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const S = 8, C = 280;
+const f = (x, n) => { const s = x.toFixed(n); return Number(s) === 0 ? (0).toFixed(n) : s.replace("-", "−"); };
+const X = x => C + S * x, Y = y => C - S * y;
+const COL = { circle: "#1f6f8b", line: "#c8553d", grid: "#edf0f4", axis: "#8b97a5", path: "#2b7a4b" };
+
+function grid() {
+  let s = "";
+  for (let v = -35; v <= 35; v += 5) {
+    const c = v ? COL.grid : COL.axis;
+    s += `<path d="M${X(v)} 0V560M0 ${Y(v)}H560" stroke="${c}" stroke-width="1"/>`;
+    if (v && v % 10 === 0) s += `<text x="${X(v)}" y="${C + 15}" font-size="11" fill="#5d6b7a" text-anchor="middle">${v}</text><text x="${C - 5}" y="${Y(v) + 4}" font-size="11" fill="#5d6b7a" text-anchor="end">${v}</text>`;
+  }
+  return s + `<circle cx="${C}" cy="${C}" r="2.5" fill="#1d2733"/><text x="${C - 14}" y="${C + 15}" font-size="13">O</text>`;
+}
+const dot = (x, y, t, fill, dx = 8, dy = -8) =>
+  `<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="${fill}" stroke="#1d2733"/><text x="${X(x) + dx}" y="${Y(y) + dy}" font-size="14">${t}</text>`;
+
+/* ---------- 活动一 ---------- */
+// k 以 1/100、m 以 1/10 为单位存成整数，位置关系用整数比较判定，不受浮点误差影响。
+const PRESETS = [[20, -75, 249], [20, -75, 250], [20, 50, 224], [20, 105, -290], [20, 50, 223]];
+let st = { r: 20, K: -75, M: 249 }, shown = false, preset = 0;
+const log = [];
+
+function relation({ r, K, M }) {
+  const diff = 100 * M * M - r * r * (10000 + K * K);
+  return diff < 0 ? "相交" : diff > 0 ? "相离" : "相切";
+}
+function analyse(s) {
+  const k = s.K / 100, m = s.M / 10, q = 1 + k * k, rel = relation(s);
+  const d = Math.abs(m) / Math.sqrt(q), hx = -k * m / q, hy = m / q;
+  const disc = (4 * (s.r * s.r * (10000 + s.K * s.K) - 100 * s.M * s.M)) / 10000;
+  const half = rel === "相交" ? Math.sqrt(s.r * s.r - d * d) : 0, u = 1 / Math.sqrt(q);
+  const root = Math.round(Math.sqrt(10000 + s.K * s.K));
+  return { k, m, d, hx, hy, disc, half, rel, u, rational: root * root === 10000 + s.K * s.K,
+    pts: [[hx - half * u, hy - half * u * k], [hx + half * u, hy + half * u * k]] };
+}
+const zoomFactor = () => Math.round(Math.pow(200, $("z1").value / 100));
+
+function drawZoom(a, visible) {
+  if (!visible) {
+    $("zoom").innerHTML = `<rect width="230" height="230" fill="#eef1f5"/><text x="115" y="120" text-anchor="middle" font-size="14" fill="#5d6b7a">作出判断后开启</text>`;
+    return;
+  }
+  const z = S * zoomFactor(), px = x => 115 + (x - a.hx) * z, py = y => 115 - (y - a.hy) * z, L = 400 / z;
+  let s = `<circle cx="${px(0)}" cy="${py(0)}" r="${st.r * z}" fill="none" stroke="${COL.circle}" stroke-width="2"/>
+    <path d="M${px(a.hx - L)} ${py(a.hy - L * a.k)}L${px(a.hx + L)} ${py(a.hy + L * a.k)}" stroke="${COL.line}" stroke-width="2"/>`;
+  if (a.rel === "相交") for (const p of a.pts) s += `<circle cx="${px(p[0])}" cy="${py(p[1])}" r="4" fill="#fff" stroke="#1d2733" stroke-width="1.5"/>`;
+  s += `<circle cx="115" cy="115" r="2.5" fill="#1d2733"/><text x="121" y="131" font-size="13">H</text>`;
+  $("zoom").innerHTML = s;
+}
+function render1() {
+  const a = analyse(st), vis = shown || $("free").checked;
+  $("r1").value = st.r; $("k1").value = st.K; $("m1").value = st.M;
+  $("r1o").textContent = st.r; $("k1o").textContent = f(a.k, 2); $("m1o").textContent = f(a.m, 1);
+  $("z1o").textContent = zoomFactor() + " 倍"; $("z1").disabled = !vis;
+  $("eq1").textContent = `圆：x² + y² = ${st.r * st.r}　　直线：y = ${f(a.k, 2)}x ${a.m < 0 ? "−" : "+"} ${Math.abs(a.m).toFixed(1)}`;
+  $("main1").innerHTML = grid() + `<circle cx="${C}" cy="${C}" r="${st.r * S}" fill="none" stroke="${COL.circle}" stroke-width="2"/>
+    <path d="M${X(-40)} ${Y(-40 * a.k + a.m)}L${X(40)} ${Y(40 * a.k + a.m)}" stroke="${COL.line}" stroke-width="2"/>`;
+  drawZoom(a, vis);
+  const pt = p => `(${f(p[0], 3)}, ${f(p[1], 3)})`;
+  const rows = [
+    ["圆心到直线的距离 d", f(a.d, 5)], ["d − r", a.rel === "相切" ? "0（精确）" : f(a.d - st.r, 5)],
+    ["联立消元后的判别式 Δ", a.rel === "相切" ? "0（精确）" : f(a.disc, 4)],
+    ["公共点坐标", a.rel === "相离" ? "无" : a.rel === "相切" ? pt(a.pts[0]) : pt(a.pts[0]) + "，" + pt(a.pts[1])],
+    ["弦长", a.rel === "相交" ? f(2 * a.half, 3) : "—"],
+    ["√(1+k²)", f(Math.sqrt(1 + a.k * a.k), 5) + (a.rational ? "　有理数" : "　无理数")],
+    ["位置关系", a.rel]];
+  $("data1").innerHTML = rows.map(([n, v]) => `<tr><th scope="row">${n}</th><td>${vis ? v : "？"}</td></tr>`).join("");
+  document.querySelectorAll("#answers button").forEach(b => { b.disabled = vis; });
+  document.querySelectorAll("#presets button").forEach((b, i) => b.classList.toggle("on", i === preset));
+  const right = log.filter(e => e.answer === e.truth).length;
+  $("score").textContent = log.length ? `共 ${log.length} 次，正确 ${right} 次` : "暂无记录";
+  $("log").innerHTML = log.length ? "<tr><th>序号</th><th>r</th><th>k</th><th>m</th><th>我的判断</th><th>实际关系</th><th>d − r</th></tr>" +
+    log.map((e, i) => `<tr><td>${i + 1}</td><td>${e.r}</td><td>${f(e.k, 2)}</td><td>${f(e.m, 1)}</td><td class="${e.answer === e.truth ? "good" : "bad"}">${e.answer}</td><td>${e.truth}</td><td>${f(e.gap, 5)}</td></tr>`).reverse().join("") : "";
+}
+function change(next, idx = -1) { st = { ...st, ...next }; preset = idx; shown = false; $("msg1").textContent = ""; render1(); }
+
+PRESETS.forEach((p, i) => {
+  const b = document.createElement("button"); b.textContent = i + 1;
+  b.onclick = () => change({ r: p[0], K: p[1], M: p[2] }, i); $("presets").append(b);
+});
+$("r1").oninput = e => change({ r: +e.target.value });
+$("k1").oninput = e => change({ K: +e.target.value });
+$("m1").oninput = e => change({ M: +e.target.value });
+$("z1").oninput = render1;
+$("free").onchange = () => { $("msg1").textContent = ""; shown = false; render1(); };
+$("answers").onclick = e => {
+  const ans = e.target.dataset && e.target.dataset.a; if (!ans) return;
+  const a = analyse(st); shown = true;
+  log.push({ r: st.r, k: a.k, m: a.m, answer: ans, truth: a.rel, gap: a.rel === "相切" ? 0 : a.d - st.r });
+  const ok = ans === a.rel;
+  $("msg1").className = "msg " + (ok ? "good" : "bad");
+  $("msg1").textContent = ok ? `判断与计算一致：${a.rel}。` : `图上看是“${ans}”，计算结果是“${a.rel}”。用放大镜看看垂足 H 附近。`;
+  render1();
+};
+$("csv").onclick = () => {
+  const text = "\ufeff序号,r,k,m,我的判断,实际关系,d-r\n" + log.map((e, i) => [i + 1, e.r, e.k, e.m, e.answer, e.truth, e.gap.toFixed(6)].join(",")).join("\n");
+  const link = document.createElement("a"); link.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  link.download = "判断记录.csv"; link.click(); URL.revokeObjectURL(link.href);
+};
+
+/* ---------- 活动二 ---------- */
+let checked = false, refOn = false;
+function exactT(r, p, q, side) {
+  const D = Math.hypot(p, q); if (!(D > r)) return null;
+  const th = Math.atan2(q, p) + side * Math.acos(r / D);
+  return [r * Math.cos(th), r * Math.sin(th)];
+}
+const num = id => ($(id).value.trim() === "" ? NaN : Number($(id).value));
+const nc = x => { const s = x.toFixed(3); return Number(s) === 0 ? "0.000" : s; };
+
+function render2() {
+  const r = num("r2"), p = num("px"), q = num("py"), side = +$("side").value, dir = $("dir").value, tol = num("tol");
+  const ang = num("qa") * Math.PI / 180, Q = [Number((r * Math.cos(ang)).toFixed(3)), Number((r * Math.sin(ang)).toFixed(3))];
+  const T = r > 0 ? exactT(r, p, q, side) : null, x = num("tx"), y = num("ty");
+  const has = checked && T && isFinite(x) && isFinite(y) && isFinite(ang) && Math.hypot(x, y) > 0 && Math.hypot(p - x, q - y) > 0;
+  let svg = grid();
+  if (r > 0) svg += `<circle cx="${C}" cy="${C}" r="${r * S}" fill="none" stroke="${COL.circle}" stroke-width="1.5" stroke-dasharray="${has ? "5 4" : "none"}"/>`;
+  $("code").textContent = "填写切点坐标并点击“检验”后生成"; $("data2").innerHTML = `<tr><td class="hint">尚未检验</td></tr>`;
+  $("ref").disabled = !(T && checked); $("msg2").textContent = "";
+  if (!T) { $("msg2").className = "msg bad"; $("msg2").textContent = "点 P 须在圆外，且半径为正数，才能作切线。"; }
+  else if (checked && !has) { $("msg2").className = "msg bad"; $("msg2").textContent = "请填写切点的横、纵坐标（不能与 O、P 重合）。"; }
+  if (has) {
+    const rs = Math.hypot(x, y), re = Math.hypot(Q[0], Q[1]), a0 = Math.atan2(y, x), ccw = dir === "G03";
+    let sweep = (ang - a0) % (2 * Math.PI); if (ccw && sweep < 0) sweep += 2 * Math.PI; if (!ccw && sweep > 0) sweep -= 2 * Math.PI;
+    const big = Math.abs(sweep) > Math.PI ? 1 : 0;
+    svg += `<path d="M${X(p)} ${Y(q)}L${X(x)} ${Y(y)}A${rs * S} ${rs * S} 0 ${big} ${ccw ? 0 : 1} ${X(Q[0])} ${Y(Q[1])}" fill="none" stroke="${COL.path}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M${C} ${C}L${X(x)} ${Y(y)}" stroke="#8b97a5" stroke-dasharray="4 3"/>` + dot(x, y, "T′", "none", 10, -8) + dot(Q[0], Q[1], "Q", "#fff");
+    const cosA = Math.max(-1, Math.min(1, (x * (x - p) + y * (y - q)) / (rs * Math.hypot(x - p, y - q))));
+    const angle = Math.acos(cosA) * 180 / Math.PI;
+    const smooth = ((x - p) * -y + (y - q) * x) * (ccw ? 1 : -1) > 0, diff = Math.abs(rs - re), gap = Math.hypot(x - T[0], y - T[1]);
+    const rows = [
+      ["在圆上吗？　|OT′| − r", f(rs - r, 5) + " mm"],
+      ["垂直吗？　∠OT′P", f(angle, 3) + "°"],
+      ["圆弧起点、终点半径之差", f(diff, 5) + " mm　" + (diff <= tol ? "未超过允许值" : "超过允许值")],
+      ["直线走向与圆弧走向", smooth ? "一致，平滑过渡" : "相反，在 T′ 处折返"]];
+    $("data2").innerHTML = rows.map(([n, v]) => `<tr><th scope="row">${n}</th><td>${v}</td></tr>`).join("");
+    const onC = Math.abs(rs - r) <= tol, near = gap <= tol;
+    $("msg2").className = "msg " + (near && smooth ? "good" : "bad");
+    $("msg2").textContent = near ? (smooth ? "T′ 与切点的距离在允许值以内，走向正确。" : "切点正确，但圆弧指令方向选反了。")
+      : onC ? "T′ 在圆上，但 OT′ 与 PT′ 不垂直，它不是切点。" : "T′ 不在圆上，请检查计算。";
+    $("code").textContent = `N10 G17 G90\nN20 G00 X${nc(p)} Y${nc(q)}\nN30 G01 X${nc(x)} Y${nc(y)} F100\nN40 ${dir} X${nc(Q[0])} Y${nc(Q[1])} I${nc(-x)} J${nc(-y)}`;
+  }
+  if (isFinite(p) && isFinite(q)) svg += dot(p, q, "P", "#fff");
+  $("main2").innerHTML = svg;
+  $("refs").innerHTML = refOn && T && checked ? "<tr><th>小数位数</th><th>T′</th><th>|OT′| − r</th></tr>" + [0, 1, 2, 3, 4].map(n => {
+    const a = Number(T[0].toFixed(n)), b = Number(T[1].toFixed(n));
+    return `<tr><td>${n}</td><td>(${f(a, n)}, ${f(b, n)})</td><td>${f(Math.hypot(a, b) - r, 6)}</td></tr>`; }).join("") : "";
+}
+["r2", "px", "py", "side", "tx", "ty"].forEach(id => $(id).addEventListener("input", () => { checked = false; refOn = false; render2(); }));
+["dir", "qa", "tol"].forEach(id => $(id).addEventListener("input", render2));
+$("check").onclick = () => { checked = true; render2(); };
+$("ref").onclick = () => { refOn = true; render2(); };
+
+function tab(n) { [1, 2].forEach(i => { $("tab" + i).classList.toggle("on", i === n); $("act" + i).classList.toggle("show", i === n); }); }
+$("tab1").onclick = () => tab(1); $("tab2").onclick = () => tab(2);
+$("z1").value = 35;
+render1(); render2();
+</script>
+</body>
+</html>
