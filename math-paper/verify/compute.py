@@ -1,4 +1,4 @@
-"""复算论文中的全部数值结果（表 2～表 4 及 3.2 节的计数）。仅依赖 Python 标准库。"""
+"""复算论文中的全部数值结果（表 1～表 3 及 3.2 节的计数）。仅依赖 Python 标准库。"""
 from decimal import Decimal, ROUND_HALF_UP
 from fractions import Fraction as F
 from math import acos, asin, atan2, cos, degrees, hypot, isqrt, sin, sqrt
@@ -15,7 +15,7 @@ def rational_sqrt(q):
     return F(a, b) if a * a == q.numerator and b * b == q.denominator else None
 
 
-print("表2 距离差 δ=r-d 与弦长（r=20）")
+print("表1 距离差 δ=r-d 与弦长（r=20）")
 for t in (1, 0.1, 0.08, 0.01, 0.001):
     c = 2 * sqrt(2 * R * t - t * t)
     print(f"  δ={t:<6} 矢高={t*SCALE:.3f}px 弦长={c:.3f}mm={c*SCALE:.1f}px")
@@ -33,7 +33,7 @@ hits = [(k, m) for k in ks for m in ms if m * m == R * R * (1 + k * k)]
 print(f"  r=20 时 (k,m) 组合 {len(ks)*len(ms)} 个，恰好相切 {len(hits)} 个，"
       f"占 {len(hits)/len(ks)/len(ms):.4%}：", [(str(k), str(m)) for k, m in hits])
 
-print("表3 过 P(30,0) 的切线：斜率先舍入再联立")
+print("表2 过 P(30,0) 的切线：斜率先舍入再联立")
 k0 = -2 / sqrt(5)
 for n in (1, 2, 3, 4):
     k = rnd(k0, n)
@@ -53,7 +53,7 @@ xf = (-B - sqrt(B * B - 4 * A * C)) / (2 * A)
 yf = -0.894 * (xf - 30)
 print(f"  k=-0.894 时左侧交点≈({xf:.3f}, {yf:.3f})，距精确切点 {hypot(xf-40/3, yf-20*sqrt(5)/3):.3f} mm")
 
-print("表4 切点坐标舍入（P(30,0)，r=20）")
+print("表3 切点坐标舍入（P(30,0)，r=20）")
 th = atan2(0, 30) + acos(R / 30)
 T = (R * cos(th), R * sin(th))
 print(f"  精确切点≈({T[0]:.6f}, {T[1]:.6f})")

@@ -17,7 +17,7 @@ button:hover:not(:disabled){border-color:var(--accent)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 button:disabled{opacity:.45;cursor:not-allowed}
 button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-main{max-width:1240px;margin:16px auto;padding:0 16px;display:none;gap:16px;grid-template-columns:576px minmax(0,1fr)}
+main{max-width:1240px;margin:16px auto;padding:0 16px;display:none;gap:16px;grid-template-columns:590px minmax(0,1fr)}
 main.show{display:grid}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
 .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
@@ -52,7 +52,7 @@ pre{background:#f7f9fb;border:1px solid var(--line);border-radius:6px;padding:8p
 <main id="act1" class="show">
   <section>
     <div class="card"><svg id="main1" viewBox="0 0 560 560" role="img" aria-label="直线与圆的主视图"></svg>
-      <p class="hint">主视图比例：1 mm 对应 8 px，圆心为原点 O。</p></div>
+      <p class="hint">窗口宽度足够时，主视图中 1 mm 对应 8 px。圆心为原点 O。</p></div>
   </section>
   <section>
     <div class="card">
